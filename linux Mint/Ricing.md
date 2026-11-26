@@ -1,3 +1,5 @@
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/e7483824-91bf-4452-9470-995fa4b2b23e" />
+
 ## 1. Cinnamon Desktop Environment Customization
 
 Customize the Cinnamon desktop to create a modern, clean appearance while keeping its built-in features and stability.
