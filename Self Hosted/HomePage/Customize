@@ -1,0 +1,122 @@
+# Proxmox Home Lab Dashboard – Homepage
+
+A centralized dashboard for accessing and monitoring my self-hosted services running on Proxmox VE. Built with [Homepage](https://gethomepage.dev/), this dashboard provides a clean interface for managing my home lab.
+
+## Dashboard
+
+Homepage runs in an LXC container on Proxmox.
+
+- **Dashboard URL:** `http://192.168.1.91:3000`
+- **Platform:** Proxmox VE
+- **Container:** LXC 106
+- **Dashboard software:** [Homepage](https://github.com/gethomepage/homepage)
+
+## Services
+
+Services are organized into categories for easy access.
+
+### Infrastructure
+- Proxmox – Virtualization server
+- TrueNAS – Network-attached storage
+
+### Network
+- Nginx Proxy Manager – Reverse proxy and SSL management
+- Pi-hole – Network-wide DNS and ad blocking
+- WireGuard – VPN access
+
+### Security
+- Vaultwarden – Self-hosted password manager
+
+### Media
+- Navidrome – Self-hosted music streaming
+
+*Some services may be offline or awaiting restoration.*
+
+## Customization
+
+Homepage configuration files are stored in:
+
+```bash
+/opt/homepage/config/
+```
+
+Main configuration files:
+
+| File | Purpose |
+|---|---|
+| `settings.yaml` | Dashboard appearance and general settings |
+| `services.yaml` | Service cards and categories |
+| `widgets.yaml` | Dashboard widgets |
+| `bookmarks.yaml` | Custom bookmarks |
+| `docker.yaml` | Docker integration, if used |
+
+### Dashboard Appearance
+
+The dashboard uses a dark theme with a slate color scheme.
+
+Current settings include:
+
+- Dark theme
+- Slate color palette
+- Clean header
+- Hairline card style
+- Theme-matched icons
+- Status dots
+- Equal-height service cards
+- Full-width layout
+- Hidden Homepage version
+
+### Service Organization
+
+Services are grouped into sections:
+
+- Infrastructure
+- Network
+- Security
+- Media
+
+Each service card includes a link and a short description.
+
+## Editing Configuration
+
+Open a configuration file from the Proxmox host:
+
+```bash
+pct exec 106 -- nano /opt/homepage/config/settings.yaml
+```
+
+For service cards:
+
+```bash
+pct exec 106 -- nano /opt/homepage/config/services.yaml
+```
+
+For widgets:
+
+```bash
+pct exec 106 -- nano /opt/homepage/config/widgets.yaml
+```
+
+After saving changes, refresh the Homepage dashboard. If changes do not appear, restart the service:
+
+```bash
+pct exec 106 -- systemctl restart homepage
+```
+
+## Backup Configuration
+
+Before making major changes, back up the configuration:
+
+```bash
+pct exec 106 -- cp -a /opt/homepage/config /opt/homepage/config-backup
+```
+
+## Resources
+
+- [Homepage Official Documentation](https://gethomepage.dev/)
+- [Homepage GitHub Repository](https://github.com/gethomepage/homepage)
+- [Homepage Configuration Documentation](https://gethomepage.dev/configs/)
+
+---
+
+**Project Goal:** Build a clean, organized, and easy-to-use dashboard for accessing all my self-hosted home lab services from one place.
