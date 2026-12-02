@@ -1,0 +1,44 @@
+## Tailscale – Remote Access
+
+Tailscale provides secure remote access to self-hosted applications and devices without requiring public port forwarding.
+
+### Features
+- Secure remote access to self-hosted services.
+- Connect to your home network from outside your home.
+- Access Proxmox, TrueNAS, Homepage, Pi-hole, and other services.
+- Private device-to-device networking.
+- No need to expose application ports publicly.
+
+### Proxmox Subnet Router Setup
+
+Tailscale is installed on the Proxmox host and can be configured to provide remote access to the home network.
+
+**Home network subnet:** `192.168.68.0/24`
+
+Enable IPv4 forwarding:
+
+```bash
+echo 'net.ipv4.ip_forward = 1' | tee -a /etc/sysctl.d/99-tailscale.conf
+sysctl -p /etc/sysctl.d/99-tailscale.conf
+```
+
+Advertise the home network subnet:
+
+```bash
+tailscale set --advertise-routes=192.168.68.0/24
+```
+
+Then:
+1. Open the [Tailscale Admin Console](https://login.tailscale.com/admin/machines).
+2. Find the Proxmox host.
+3. Open its route settings.
+4. Approve the advertised `192.168.68.0/24` route.
+5. Connect another device to your Tailscale network and test access.
+
+### Useful Links
+- [Tailscale Official Website](https://tailscale.com/)
+- [Tailscale Documentation](https://tailscale.com/docs/)
+- [Proxmox Integration Guide](https://tailscale.com/docs/integrations/proxmox)
+- [Subnet Router Setup](https://tailscale.com/docs/features/subnet-routers/how-to/setup)
+
+**Note:** Subnet routing must be enabled and approved before other Tailscale devices can access your home LAN through Proxmox.
