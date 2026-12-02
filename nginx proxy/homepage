@@ -1,0 +1,195 @@
+# Add Homepage to Nginx Proxy Manager (NPM)
+
+Instructions for connecting my Homepage dashboard to Nginx Proxy Manager on Proxmox so I can access it through a domain name with HTTPS instead of using its local IP address and port.
+
+## 1. My Setup
+
+| Component | Details |
+|---|---|
+| Proxmox Host | `192.168.1.50` |
+| Homepage LXC | `106` |
+| Homepage IP | `192.168.1.91` |
+| Homepage Port | `3000` |
+| NPM LXC | `101` |
+| NPM IP | `192.168.1.80` |
+| NPM Admin Port | `81` |
+| Domain | `jprivateproptery.com` |
+
+Homepage is available locally at:
+
+```text
+http://192.168.1.91:3000
+```
+
+## 2. Create a Proxy Host in NPM
+
+Open Nginx Proxy Manager:
+
+```text
+http://192.168.1.80:81
+```
+
+Navigate to:
+
+**Hosts → Proxy Hosts → Add Proxy Host**
+
+Enter the following settings.
+
+| Setting | Value |
+|---|---|
+| Domain Names | `homepage.jprivateproptery.com` |
+| Scheme | `http` |
+| Forward Hostname / IP | `192.168.1.91` |
+| Forward Port | `3000` |
+| Access List | Publicly Accessible |
+| Block Common Exploits | ON |
+| Websockets Support | OFF |
+
+Click Save.
+
+**Important:** Use HTTP for the connection between NPM and Homepage. NPM handles HTTPS for browser connections.
+
+## 3. Configure SSL
+
+Open the SSL tab.
+
+Select the existing wildcard certificate:
+
+```text
+jprivateproptery.com
+*.jprivateproptery.com
+```
+
+Configure:
+
+| Setting | Value |
+|---|---|
+| SSL Certificate | Wildcard certificate |
+| Force SSL | ON |
+| HTTP/2 Support | ON |
+| HSTS Enabled | OFF |
+| HSTS Sub-domains | OFF |
+
+Click Save.
+
+## 4. Configure Homepage Allowed Hosts
+
+Homepage uses host validation to prevent unauthorized domains from accessing the dashboard.
+
+The new domain must be added to its allowed-host configuration.
+
+Open the **Proxmox host shell**.
+
+Run:
+
+```bash
+pct exec 106 -- nano /etc/systemd/system/homepage.service.d/override.conf
+```
+
+Add or update the environment variable:
+
+```ini
+[Service]
+Environment="HOMEPAGE_ALLOWED_HOSTS=192.168.1.91:3000,homepage.jprivateproptery.com"
+```
+
+This allows access through both addresses:
+
+```text
+http://192.168.1.91:3000
+https://homepage.jprivateproptery.com
+```
+
+Save the file:
+
+1. Press Ctrl+O.
+2. Press Enter.
+3. Press Ctrl+X.
+
+## 5. Restart Homepage
+
+Run these commands from the Proxmox host shell:
+
+```bash
+pct exec 106 -- systemctl daemon-reload
+pct exec 106 -- systemctl restart homepage
+```
+
+Check that Homepage is running:
+
+```bash
+pct exec 106 -- systemctl status homepage
+```
+
+Check the allowed-host environment variable:
+
+```bash
+pct exec 106 -- systemctl show homepage --property=Environment
+```
+
+## 6. Test the Connection
+
+Open Homepage using HTTPS:
+
+```text
+https://homepage.jprivateproptery.com
+```
+
+Direct local access should continue working:
+
+```text
+http://192.168.1.91:3000
+```
+
+## 7. Troubleshooting
+
+| Problem | Possible Solution |
+|---|---|
+| Host validation failed | Check `HOMEPAGE_ALLOWED_HOSTS` |
+| 502 Bad Gateway | Verify the IP, port, and HTTP scheme |
+| 504 Gateway Timeout | Check that Homepage is running |
+| DNS error | Verify Cloudflare DNS records and domain spelling |
+| SSL certificate warning | Check the selected wildcard certificate |
+| Dashboard does not load | Check NPM and Homepage connectivity |
+
+### Useful Commands
+
+Restart Homepage:
+
+```bash
+pct exec 106 -- systemctl restart homepage
+```
+
+Check Homepage status:
+
+```bash
+pct exec 106 -- systemctl status homepage
+```
+
+Check Homepage logs:
+
+```bash
+pct exec 106 -- journalctl -u homepage -n 50 --no-pager
+```
+
+Check allowed hosts:
+
+```bash
+pct exec 106 -- systemctl show homepage --property=Environment
+```
+
+## 8. Final Result
+
+Homepage can now be accessed through a domain name with HTTPS while retaining direct local IP access.
+
+**Homepage URL:**
+
+https://homepage.jprivateproptery.com
+
+**Local URL:**
+
+http://192.168.1.91:3000
+
+---
+
+*Part of my Proxmox Home Lab documentation.*
